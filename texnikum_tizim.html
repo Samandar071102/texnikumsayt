@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Texnikum Portali</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f4f8; color: #1a202c; }
+
+/* MODE SWITCHER */
+.mode-bar {
+  position: fixed; top: 0; right: 0; z-index: 9999;
+  display: flex; align-items: center; gap: 8px;
+  background: #1a3a6b; color: white; padding: 8px 16px;
+  border-bottom-left-radius: 12px; font-size: 13px;
+}
+.mode-btn {
+  background: rgba(255,255,255,0.15); border: none; color: white;
+  padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px;
+  transition: background 0.2s;
+}
+.mode-btn:hover { background: rgba(255,255,255,0.3); }
+.mode-btn.active { background: #2563eb; }
+
+/* ===================== MAIN SITE STYLES ===================== */
+#site-view { display: block; }
+#admin-view { display: none; }
+
+header {
+  background: linear-gradient(135deg, #1a3a6b 0%, #2563eb 100%);
+  color: white; padding: 0; padding-top: 0;
+}
+.header-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+.logo { display: flex; align-items: center; gap: 14px; }
+.logo-icon {
+  width: 52px; height: 52px; background: white; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+}
+.logo-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+.logo-text p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+.header-date { font-size: 13px; opacity: 0.8; text-align: right; }
+nav { display: flex; gap: 4px; padding: 0 32px; overflow-x: auto; }
+nav button {
+  background: none; border: none; color: rgba(255,255,255,0.75);
+  padding: 14px 18px; font-size: 14px; cursor: pointer;
+  border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.2s;
+}
+nav button:hover { color: white; background: rgba(255,255,255,0.08); }
+nav button.active { color: white; border-bottom-color: #60a5fa; font-weight: 600; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+.section { display: none; }
+.section.active { display: block; }
+.page-title {
+  font-size: 22px; font-weight: 700; color: #1a3a6b;
+  margin-bottom: 20px; padding-bottom: 12px;
+  border-bottom: 2px solid #dbeafe;
+  display: flex; align-items: center; gap: 10px;
+}
+
+/* ANNOUNCEMENTS */
+.announcements-grid { display: flex; flex-direction: column; gap: 16px; }
+.ann-card {
+  background: white; border-radius: 14px; padding: 20px 24px;
+  border-left: 5px solid #2563eb; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+}
+.ann-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37,99,235,0.12); }
+.ann-card.urgent { border-left-color: #dc2626; }
+.ann-card.info { border-left-color: #059669; }
+.ann-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ann-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-red { background: #fee2e2; color: #dc2626; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.ann-date { font-size: 12px; color: #6b7280; margin-left: auto; }
+.ann-title { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 6px; }
+.ann-text { font-size: 14px; color: #4b5563; line-height: 1.6; }
+
+/* DIRECTIONS */
+.dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.dir-card {
+  background: white; border-radius: 16px; padding: 22px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-top: 4px solid;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.dir-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+.dir-icon { font-size: 32px; margin-bottom: 12px; }
+.dir-name { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+.dir-code { font-size: 12px; color: #6b7280; margin-bottom: 10px; font-family: monospace; }
+.dir-desc { font-size: 13px; color: #4b5563; line-height: 1.5; margin-bottom: 14px; }
+.dir-footer { display: flex; justify-content: space-between; align-items: center; }
+.dir-duration { background: #f3f4f6; border-radius: 8px; padding: 4px 10px; font-size: 12px; color: #374151; font-weight: 500; }
+.dir-seats { font-size: 12px; color: #6b7280; }
+
+/* LITERATURE */
+.lit-filter { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-btn {
+  background: white; border: 1.5px solid #d1d5db; border-radius: 8px;
+  padding: 7px 16px; font-size: 13px; cursor: pointer; color: #374151; transition: all 0.15s;
+}
+.filter-btn.active { background: #2563eb; border-color: #2563eb; color: white; }
+.filter-btn:hover:not(.active) { border-color: #2563eb; color: #2563eb; }
+.lit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.lit-card {
+  background: white; border-radius: 14px; padding: 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; gap: 14px; align-items: flex-start;
+}
+.book-cover {
+  width: 52px; height: 70px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.lit-info { flex: 1; min-width: 0; }
+.lit-title { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 4px; line-height: 1.3; }
+.lit-author { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+.lit-subject { display: inline-block; background: #eff6ff; color: #1d4ed8; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 500; }
+.lit-download {
+  display: inline-block; margin-top: 8px; background: #2563eb; color: white;
+  border: none; border-radius: 7px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+}
+
+/* VACANCIES */
+.vac-grid { display: flex; flex-direction: column; gap: 16px; }
+.vac-card {
+  background: white; border-radius: 14px; padding: 22px 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1.5px solid #e5e7eb;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.vac-card:hover { border-color: #2563eb; box-shadow: 0 4px 16px rgba(37,99,235,0.1); }
+.vac-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.vac-title { font-size: 18px; font-weight: 700; color: #111827; }
+.vac-salary { background: #d1fae5; color: #065f46; font-weight: 600; padding: 5px 14px; border-radius: 20px; font-size: 14px; white-space: nowrap; }
+.vac-company { font-size: 14px; color: #2563eb; font-weight: 500; margin-bottom: 8px; }
+.vac-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.vac-tag { background: #f3f4f6; color: #374151; border-radius: 8px; padding: 4px 10px; font-size: 12px; }
+.vac-desc { font-size: 14px; color: #4b5563; line-height: 1.6; margin-bottom: 14px; }
+.vac-footer { display: flex; justify-content: space-between; align-items: center; }
+.vac-deadline { font-size: 12px; color: #6b7280; }
+.vac-apply {
+  background: #2563eb; color: white; border: none; border-radius: 9px;
+  padding: 9px 22px; font-size: 14px; cursor: pointer; font-weight: 600; transition: background 0.15s;
+}
+.vac-apply:hover { background: #1d4ed8; }
+
+.stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat-item { background: white; border-radius: 12px; padding: 16px 18px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+.stat-num { font-size: 26px; font-weight: 700; color: #2563eb; }
+.stat-label { font-size: 12px; color: #6b7280; margin-top: 3px; }
+.empty-msg { text-align: center; padding: 40px; color: #9ca3af; font-size: 15px; }
+
+/* ===================== ADMIN STYLES ===================== */
+#admin-view { min-height: 100vh; }
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 200px; background: #1a3a6b; color: white;
+  flex-shrink: 0; display: flex; flex-direction: column;
+}
+.sidebar-logo { padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.sidebar-logo div:first-child { font-size: 16px; font-weight: 700; }
+.sidebar-logo div:last-child { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+.nav-section { padding: 10px 0; }
+.nav-label { padding: 6px 16px; font-size: 10px; opacity: 0.5; letter-spacing: 1px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+  cursor: pointer; font-size: 13px; opacity: 0.75; transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { opacity: 1; background: rgba(255,255,255,0.07); }
+.nav-item.active { opacity: 1; background: rgba(255,255,255,0.12); border-left-color: #60a5fa; }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  background: white; border-bottom: 0.5px solid #e5e7eb;
+  padding: 0 20px; height: 52px; display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-title { font-size: 16px; font-weight: 600; color: #111827; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.admin-badge { background: #dbeafe; color: #1d4ed8; font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 600; }
+.content { padding: 20px; overflow-y: auto; }
+.page { display: none; }
+.page.active { display: block; }
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: white; border-radius: 10px; padding: 14px 16px; border: 0.5px solid #e5e7eb; }
+.stat-num-a { font-size: 24px; font-weight: 700; color: #2563eb; }
+.stat-lbl { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.stat-trend { font-size: 11px; color: #059669; margin-top: 4px; }
+.card { background: white; border-radius: 12px; border: 0.5px solid #e5e7eb; margin-bottom: 16px; overflow: hidden; }
+.card-header { padding: 14px 18px; border-bottom: 0.5px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 14px; font-weight: 600; color: #111827; }
+.btn { padding: 7px 14px; border-radius: 8px; border: 0.5px solid #d1d5db; background: white; font-size: 12px; cursor: pointer; font-weight: 500; color: #374151; transition: all 0.15s; }
+.btn:hover { background: #f9fafb; border-color: #9ca3af; }
+.btn-primary { background: #2563eb; color: white; border-color: #2563eb; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-danger { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+.btn-danger:hover { background: #fecaca; }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 10px 16px; font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: #f9fafb; border-bottom: 0.5px solid #e5e7eb; }
+td { padding: 11px 16px; border-bottom: 0.5px solid #f3f4f6; font-size: 13px; color: #374151; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+
+/* LOGIN */
+.login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f0f4f8; }
+.login-box { background: white; border-radius: 16px; padding: 36px 32px; width: 340px; border: 0.5px solid #e5e7eb; }
+.login-logo { text-align: center; margin-bottom: 24px; }
+.login-logo div:first-child { font-size: 36px; margin-bottom: 8px; }
+.login-logo div:nth-child(2) { font-size: 18px; font-weight: 700; color: #1a3a6b; }
+.login-logo div:last-child { font-size: 12px; color: #6b7280; margin-top: 3px; }
+.login-err { background: #fee2e2; color: #dc2626; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; display: none; }
+.form-row { margin-bottom: 12px; }
+.form-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; display: block; }
+input[type=text], input[type=password], input[type=number], select, textarea {
+  width: 100%; padding: 8px 12px; border: 0.5px solid #d1d5db; border-radius: 8px;
+  font-size: 13px; color: #111827; outline: none; font-family: inherit; background: white;
+}
+input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus {
+  border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+textarea { resize: vertical; min-height: 70px; }
+
+/* MODAL */
+.modal-bg {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal { background: white; border-radius: 14px; padding: 24px; width: 440px; max-width: 95%; }
+.modal-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 0.5px solid #e5e7eb; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; padding-top: 12px; border-top: 0.5px solid #e5e7eb; }
+
+/* NOTIFY */
+.notify {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: #1a3a6b; color: white; padding: 12px 20px; border-radius: 10px;
+  font-size: 13px; display: none; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.notify.show { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- MODE SWITCHER -->
+<div class="mode-bar">
+  <span style="opacity:0.7; font-size:12px;">Rejim:</span>
+  <button class="mode-btn active" id="btn-site" onclick="switchMode('site')">🌐 Sayt</button>
+  <button class="mode-btn" id="btn-admin" onclick="switchMode('admin')">⚙️ Admin</button>
+</div>
+
+<!-- ===================== MAIN SITE ===================== -->
+<div id="site-view">
+<header style="padding-top:0;">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1 id="site-title">Texnikum Portali</h1>
+        <p id="site-subtitle">O'quv-Kasb-Hunar Markazi</p>
+      </div>
+    </div>
+    <div class="header-date" id="current-date"></div>
+  </div>
+  <nav>
+    <button class="active" onclick="showSection('announcements',this)">📢 E'lonlar</button>
+    <button onclick="showSection('directions',this)">📚 Yo'nalishlar</button>
+    <button onclick="showSection('literature',this)">📖 Adabiyotlar</button>
+    <button onclick="showSection('vacancies',this)">💼 Vakansiyalar</button>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num" id="st-ann">0</div><div class="stat-label">E'lonlar</div></div>
+    <div class="stat-item"><div class="stat-num" id="st-dir">0</div><div class="stat-label">Yo'nalishlar</div></div>
+    <div class="stat-item"><div class="stat-num" id="st-lit">0</div><div class="stat-label">Adabiyotlar</div></div>
+    <div class="stat-item"><div class="stat-num" id="st-vac">0</div><div class="stat-label">Vakansiyalar</div></div>
+  </div>
+
+  <!-- E'LONLAR -->
+  <div id="announcements" class="section active">
+    <div class="page-title">📢 E'lonlar va Yangiliklar</div>
+    <div class="announcements-grid" id="site-ann-list"></div>
+  </div>
+
+  <!-- YO'NALISHLAR -->
+  <div id="directions" class="section">
+    <div class="page-title">📚 Ta'lim Yo'nalishlari</div>
+    <div class="dir-grid" id="site-dir-list"></div>
+  </div>
+
+  <!-- ADABIYOTLAR -->
+  <div id="literature" class="section">
+    <div class="page-title">📖 O'quv Adabiyotlari</div>
+    <div class="lit-filter" id="lit-filter-btns">
+      <button class="filter-btn active" onclick="filterLit('all',this)">Barchasi</button>
+      <button class="filter-btn" onclick="filterLit('IT',this)">IT</button>
+      <button class="filter-btn" onclick="filterLit('Matematika',this)">Matematika</button>
+      <button class="filter-btn" onclick="filterLit('Muhandislik',this)">Muhandislik</button>
+      <button class="filter-btn" onclick="filterLit('Iqtisodiyot',this)">Iqtisodiyot</button>
+    </div>
+    <div class="lit-grid" id="site-lit-list"></div>
+  </div>
+
+  <!-- VAKANSIYALAR -->
+  <div id="vacancies" class="section">
+    <div class="page-title">💼 Ish O'rinlari (Vakansiyalar)</div>
+    <div class="vac-grid" id="site-vac-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== ADMIN PANEL ===================== -->
+<div id="admin-view">
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div>🎓</div>
+      <div>Admin Panel</div>
+      <div>Texnikum boshqaruv tizimi</div>
+    </div>
+    <div class="login-err" id="login-err">Login yoki parol noto'g'ri!</div>
+    <div class="form-row">
+      <label class="form-label">Login</label>
+      <input type="text" id="login-user" placeholder="admin" value="admin">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Parol</label>
+      <input type="password" id="login-pass" placeholder="••••••">
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px;padding:10px;" onclick="doLogin()">Kirish</button>
+    <div style="text-align:center;margin-top:12px;font-size:11px;color:#9ca3af;">Login: admin | Parol: 1234</div>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div class="app" id="admin-panel" style="display:none;">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div>🎓 Admin Panel</div>
+      <div>Texnikum portali</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Asosiy</div>
+      <div class="nav-item active" onclick="goPage('dashboard',this)"><span class="nav-icon">📊</span> Bosh sahifa</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Boshqaruv</div>
+      <div class="nav-item" onclick="goPage('announcements',this)"><span class="nav-icon">📢</span> E'lonlar</div>
+      <div class="nav-item" onclick="goPage('directions',this)"><span class="nav-icon">📚</span> Yo'nalishlar</div>
+      <div class="nav-item" onclick="goPage('literature',this)"><span class="nav-icon">📖</span> Adabiyotlar</div>
+      <div class="nav-item" onclick="goPage('vacancies',this)"><span class="nav-icon">💼</span> Vakansiyalar</div>
+    </div>
+    <div style="margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,0.12);cursor:pointer;font-size:13px;opacity:0.6;display:flex;align-items:center;gap:8px;" onclick="doLogout()">
+      <span>🚪</span> Chiqish
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Bosh sahifa</div>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:#6b7280;" id="admin-name">Admin</span>
+        <span class="admin-badge">Administrator</span>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="pg-dashboard">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-num-a" id="s-ann">0</div><div class="stat-lbl">E'lonlar</div><div class="stat-trend">Saytda ko'rsatiladi</div></div>
+          <div class="stat-card"><div class="stat-num-a" id="s-dir">0</div><div class="stat-lbl">Yo'nalishlar</div><div class="stat-trend">Saytda ko'rsatiladi</div></div>
+          <div class="stat-card"><div class="stat-num-a" id="s-lit">0</div><div class="stat-lbl">Adabiyotlar</div><div class="stat-trend">Saytda ko'rsatiladi</div></div>
+          <div class="stat-card"><div class="stat-num-a" id="s-vac">0</div><div class="stat-lbl">Vakansiyalar</div><div class="stat-trend">Saytda ko'rsatiladi</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">ℹ️ Ma'lumot</div>
+          </div>
+          <div style="padding:16px 18px;font-size:13px;color:#4b5563;line-height:1.7;">
+            Admin panelda qo'shilgan, tahrirlangan yoki o'chirilgan barcha ma'lumotlar
+            <strong>darhol asosiy saytda ham yangilanadi</strong>. 
+            "Sayt" tugmasini bosib ko'rishingiz mumkin.
+          </div>
+        </div>
+      </div>
+
+      <!-- E'LONLAR -->
+      <div class="page" id="pg-announcements">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Barcha e'lonlar</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('ann')">+ Yangi e'lon</button>
+          </div>
+          <table><tr><th>Sarlavha</th><th>Turi</th><th>Sana</th><th>Amallar</th></tr>
+          <tbody id="ann-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- YO'NALISHLAR -->
+      <div class="page" id="pg-directions">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Barcha yo'nalishlar</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('dir')">+ Yangi yo'nalish</button>
+          </div>
+          <table><tr><th>Nomi</th><th>Kod</th><th>Davomiyligi</th><th>O'rinlar</th><th>Amallar</th></tr>
+          <tbody id="dir-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ADABIYOTLAR -->
+      <div class="page" id="pg-literature">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Barcha adabiyotlar</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('lit')">+ Yangi kitob</button>
+          </div>
+          <table><tr><th>Nomi</th><th>Muallif</th><th>Yo'nalish</th><th>Yil</th><th>Amallar</th></tr>
+          <tbody id="lit-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- VAKANSIYALAR -->
+      <div class="page" id="pg-vacancies">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Barcha vakansiyalar</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('vac')">+ Yangi vakansiya</button>
+          </div>
+          <table><tr><th>Lavozim</th><th>Kompaniya</th><th>Maosh</th><th>Muddat</th><th>Amallar</th></tr>
+          <tbody id="vac-table"></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<!-- NOTIFY -->
+<div class="notify" id="notify">✅ <span id="notify-msg">Saqlandi!</span></div>
+
+<script>
+/* ============ SHARED DATA STORE ============ */
+var DEFAULT_DATA = {
+  ann:[
+    {id:1,title:"Imtihon jadvali o'zgardi",type:'Muhim',date:'27 Aprel 2025',text:"2025-yil 5-may kuni bo'lib o'tadigan imtihon 12-may kuniga ko'chirildi."},
+    {id:2,title:'Talabalar ilmiy konferensiyasi',type:'Axborot',date:'25 Aprel 2025',text:'30-aprel kuni "Yoshlar va texnologiyalar" mavzusidagi konferensiya bo\'lib o\'tadi.'},
+    {id:3,title:'Yangi kompyuter laboratoriyasi ochildi',type:'Yangilik',date:'22 Aprel 2025',text:"312-xonada zamonaviy uskunalar bilan jihozlangan laboratoriya ochildi."},
+    {id:4,title:'Grant imtihoniga ariza qabul qilish',type:'Axborot',date:'20 Aprel 2025',text:"2025–2026 o'quv yili uchun grant bo'yicha ariza topshirish boshlandi."},
+    {id:5,title:"Qayta o'qish to'lovi muddati",type:'Eslatma',date:'18 Aprel 2025',text:"Kontrakt talabalar uchun 2-kvartal to'lovi 30-aprelgacha to'lanishi shart."},
+    {id:6,title:'Talabalar futbol turniri',type:'Sport',date:'15 Aprel 2025',text:"10-may kuni texnikumlar orasidagi futbol turniri bo'lib o'tadi."}
+  ],
+  dir:[
+    {id:1,name:"Dasturiy ta'minot muhandisligi",code:'5350103',duration:'3 yil',seats:75,desc:'Zamonaviy dasturlash tillari, veb-ilovalar yaratish.'},
+    {id:2,name:'Axborot tizimlari va texnologiyalari',code:'5350201',duration:'3 yil',seats:60,desc:'Korporativ tizimlar, tarmoq infratuzilmasi.'},
+    {id:3,name:"Qurilish va me'morchilik",code:'5640101',duration:'3 yil',seats:50,desc:'Binolar loyihalash, AutoCAD, qurilish materiallari.'},
+    {id:4,name:'Elektrotexnika va elektronika',code:'5310502',duration:'3 yil',seats:55,desc:'Elektr tarmoqlari, sanoat elektronikasi.'},
+    {id:5,name:'Buxgalteriya hisobi va moliya',code:'5230101',duration:'2.5 yil',seats:70,desc:'Moliyaviy hisobot, soliq hisobi, 1C.'},
+    {id:6,name:'Mexanika va mashinasozlik',code:'5521001',duration:'3 yil',seats:45,desc:'CNC stanoklar, mexanik konstruktsiya.'}
+  ],
+  lit:[
+    {id:1,title:'Python dasturlash asoslari',author:'A. Yusupov',cat:'IT',year:2023},
+    {id:2,title:'Oliy matematika kursi',author:'M. Mirzayev',cat:'Matematika',year:2022},
+    {id:3,title:"Ma'lumotlar bazasi nazariyasi",author:'S. Rahimov',cat:'IT',year:2024},
+    {id:4,title:'Elektrotexnika asoslari',author:'O. Xasanov',cat:'Muhandislik',year:2023},
+    {id:5,title:'Buxgalteriya hisobi',author:'N. Toshmatov',cat:'Iqtisodiyot',year:2022},
+    {id:6,title:'Veb-dasturlash: HTML, CSS, JS',author:'B. Qodirov',cat:'IT',year:2024},
+    {id:7,title:'Ehtimollar nazariyasi',author:'G. Ergasheva',cat:'Matematika',year:2023},
+    {id:8,title:'Mexanika: Nazariya va masalalar',author:'T. Sultonov',cat:'Muhandislik',year:2022}
+  ],
+  vac:[
+    {id:1,title:'Junior Python Dasturchi',company:'Uzinfocom MChJ',salary:'3–5 mln',deadline:'15 May 2025',desc:'Python, Django yoki FastAPI bilimi talab etiladi.'},
+    {id:2,title:'Buxgalter-yordamchi',company:'Alif Bank',salary:'2.5–4 mln',deadline:'20 May 2025',desc:'1C, Excel bilimlari talab etiladi.'},
+    {id:3,title:'Elektrik texnik',company:'Texmashimpeks',salary:'4–6 mln',deadline:'30 May 2025',desc:"Sanoat elektr qurilmalariga xizmat ko'rsatish."},
+    {id:4,title:'Veb-dizayner (Stajyor)',company:'Creative Studio',salary:'1.5–3 mln',deadline:'10 May 2025',desc:'Figma, Adobe XD bilimi kerak.'},
+    {id:5,title:'Qurilish brigadiri yordamchisi',company:'QurBuild Loyiha',salary:'3.5–5 mln',deadline:'25 May 2025',desc:"AutoCAD va qurilish hujjatlarini yuritish."}
+  ],
+  nextId:{ann:7,dir:7,lit:9,vac:6}
+};
+
+function loadData() {
+  try {
+    var saved = localStorage.getItem('texnikum_data');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('texnikum_data', JSON.stringify(data));
+  } catch(e) {}
+  renderSite();
+  renderAdmin();
+}
+
+var data = loadData();
+var editId = null, editType = null;
+
+/* ============ MODE SWITCH ============ */
+function switchMode(mode) {
+  if (mode === 'site') {
+    document.getElementById('site-view').style.display = 'block';
+    document.getElementById('admin-view').style.display = 'none';
+    document.getElementById('btn-site').classList.add('active');
+    document.getElementById('btn-admin').classList.remove('active');
+    renderSite();
+  } else {
+    document.getElementById('site-view').style.display = 'none';
+    document.getElementById('admin-view').style.display = 'block';
+    document.getElementById('btn-site').classList.remove('active');
+    document.getElementById('btn-admin').classList.add('active');
+    renderAdmin();
+  }
+}
+
+/* ============ DATE ============ */
+var days = ['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+var months = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+var now = new Date();
+var el = document.getElementById('current-date');
+if (el) el.textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
+/* ============ SITE NAV ============ */
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+var currentLitFilter = 'all';
+function filterLit(cat, btn) {
+  currentLitFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('#site-lit-list .lit-card').forEach(function(card){
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+  });
+}
+
+/* ============ SITE RENDER ============ */
+var dirColors = ['#2563eb','#059669','#7c3aed','#d97706','#dc2626','#0891b2'];
+var dirIcons = ['💻','🖥️','🏗️','⚡','📊','⚙️'];
+var catColors = {IT:'#dbeafe',Matematika:'#d1fae5',Muhandislik:'#fef3c7',Iqtisodiyot:'#fee2e2'};
+var catTextColors = {IT:'#1d4ed8',Matematika:'#065f46',Muhandislik:'#92400e',Iqtisodiyot:'#991b1b'};
+var catEmoji = {IT:'📘',Matematika:'📗',Muhandislik:'📒',Iqtisodiyot:'📕'};
+var typeBadge = {
+  'Muhim':'badge-red','Eslatma':'badge-red',
+  'Yangilik':'badge-green','Sport':'badge-green',
+  'Axborot':'badge-blue'
+};
+var typeCardClass = {'Muhim':'urgent','Eslatma':'urgent','Yangilik':'info','Sport':'info'};
+
+function renderSite() {
+  // stats
+  document.getElementById('st-ann').textContent = data.ann.length;
+  document.getElementById('st-dir').textContent = data.dir.length;
+  document.getElementById('st-lit').textContent = data.lit.length;
+  document.getElementById('st-vac').textContent = data.vac.length;
+
+  // announcements
+  var annList = document.getElementById('site-ann-list');
+  if (annList) {
+    if (!data.ann.length) {
+      annList.innerHTML = '<div class="empty-msg">Hozircha e\'lon yo\'q</div>';
+    } else {
+      annList.innerHTML = data.ann.map(function(a){
+        var bc = typeBadge[a.type] || 'badge-blue';
+        var cc = typeCardClass[a.type] ? ' ' + typeCardClass[a.type] : '';
+        return '<div class="ann-card'+cc+'">' +
+          '<div class="ann-meta">' +
+            '<span class="ann-badge '+bc+'">'+a.type+'</span>' +
+            '<span class="ann-date">📅 '+a.date+'</span>' +
+          '</div>' +
+          '<div class="ann-title">'+a.title+'</div>' +
+          '<div class="ann-text">'+a.text+'</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  // directions
+  var dirList = document.getElementById('site-dir-list');
+  if (dirList) {
+    if (!data.dir.length) {
+      dirList.innerHTML = '<div class="empty-msg">Yo\'nalishlar mavjud emas</div>';
+    } else {
+      dirList.innerHTML = data.dir.map(function(d, i){
+        var col = dirColors[i % dirColors.length];
+        var ico = dirIcons[i % dirIcons.length];
+        return '<div class="dir-card" style="border-top-color:'+col+'">' +
+          '<div class="dir-icon">'+ico+'</div>' +
+          '<div class="dir-name">'+d.name+'</div>' +
+          '<div class="dir-code">Kod: '+d.code+'</div>' +
+          '<div class="dir-desc">'+d.desc+'</div>' +
+          '<div class="dir-footer">' +
+            '<span class="dir-duration">⏱ '+d.duration+'</span>' +
+            '<span class="dir-seats">👥 '+d.seats+' o\'rin</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  // literature
+  var litList = document.getElementById('site-lit-list');
+  if (litList) {
+    if (!data.lit.length) {
+      litList.innerHTML = '<div class="empty-msg">Adabiyotlar mavjud emas</div>';
+    } else {
+      litList.innerHTML = data.lit.map(function(l){
+        var bg = catColors[l.cat] || '#eff6ff';
+        var tc = catTextColors[l.cat] || '#1d4ed8';
+        var em = catEmoji[l.cat] || '📄';
+        return '<div class="lit-card" data-cat="'+l.cat+'">' +
+          '<div class="book-cover" style="background:'+bg+'">'+em+'</div>' +
+          '<div class="lit-info">' +
+            '<div class="lit-title">'+l.title+'</div>' +
+            '<div class="lit-author">'+l.author+', '+l.year+'</div>' +
+            '<span class="lit-subject" style="background:'+bg+';color:'+tc+'">'+l.cat+'</span>' +
+            '<br><button class="lit-download" style="background:'+tc+'" onclick="alert(\'Kitobni yuklab olish uchun talaba hisobingizga kiring.\')">⬇ Yuklab olish</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      filterLit(currentLitFilter, null);
+    }
+  }
+
+  // vacancies
+  var vacList = document.getElementById('site-vac-list');
+  if (vacList) {
+    if (!data.vac.length) {
+      vacList.innerHTML = '<div class="empty-msg">Vakansiyalar mavjud emas</div>';
+    } else {
+      vacList.innerHTML = data.vac.map(function(v){
+        return '<div class="vac-card">' +
+          '<div class="vac-header">' +
+            '<div><div class="vac-title">'+v.title+'</div>' +
+            '<div class="vac-company">🏢 '+v.company+'</div></div>' +
+            '<div class="vac-salary">'+v.salary+' so\'m</div>' +
+          '</div>' +
+          '<div class="vac-desc">'+v.desc+'</div>' +
+          '<div class="vac-footer">' +
+            '<span class="vac-deadline">📅 Muddati: '+v.deadline+'</span>' +
+            '<button class="vac-apply" onclick="alert(\'Murojaat uchun o\'quv bo\'limiga boring.\')">Murojaat qilish →</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+}
+
+/* ============ ADMIN RENDER ============ */
+function renderAdmin() {
+  document.getElementById('s-ann').textContent = data.ann.length;
+  document.getElementById('s-dir').textContent = data.dir.length;
+  document.getElementById('s-lit').textContent = data.lit.length;
+  document.getElementById('s-vac').textContent = data.vac.length;
+  renderAnnTable();
+  renderDirTable();
+  renderLitTable();
+  renderVacTable();
+}
+
+function renderAnnTable() {
+  var tb = document.getElementById('ann-table');
+  if (!tb) return;
+  if (!data.ann.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#9ca3af;">E\'lon yo\'q</td></tr>'; return; }
+  tb.innerHTML = data.ann.map(function(a){
+    var bc = typeBadge[a.type] || 'badge-blue';
+    return '<tr><td>'+a.title+'</td><td><span class="badge '+bc+'">'+a.type+'</span></td><td>'+a.date+'</td>' +
+      '<td style="display:flex;gap:6px;">' +
+        '<button class="btn btn-sm" onclick="openEdit(\'ann\','+a.id+')">✏️ Tahrir</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteItem(\'ann\','+a.id+')">🗑</button>' +
+      '</td></tr>';
+  }).join('');
+}
+
+function renderDirTable() {
+  var tb = document.getElementById('dir-table');
+  if (!tb) return;
+  if (!data.dir.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Yo\'nalish yo\'q</td></tr>'; return; }
+  tb.innerHTML = data.dir.map(function(d){
+    return '<tr><td>'+d.name+'</td><td style="font-family:monospace;font-size:12px;">'+d.code+'</td><td>'+d.duration+'</td><td>'+d.seats+'</td>' +
+      '<td style="display:flex;gap:6px;">' +
+        '<button class="btn btn-sm" onclick="openEdit(\'dir\','+d.id+')">✏️ Tahrir</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteItem(\'dir\','+d.id+')">🗑</button>' +
+      '</td></tr>';
+  }).join('');
+}
+
+function renderLitTable() {
+  var tb = document.getElementById('lit-table');
+  if (!tb) return;
+  if (!data.lit.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Kitob yo\'q</td></tr>'; return; }
+  tb.innerHTML = data.lit.map(function(l){
+    return '<tr><td>'+l.title+'</td><td>'+l.author+'</td><td><span class="badge badge-blue">'+l.cat+'</span></td><td>'+l.year+'</td>' +
+      '<td style="display:flex;gap:6px;">' +
+        '<button class="btn btn-sm" onclick="openEdit(\'lit\','+l.id+')">✏️ Tahrir</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteItem(\'lit\','+l.id+')">🗑</button>' +
+      '</td></tr>';
+  }).join('');
+}
+
+function renderVacTable() {
+  var tb = document.getElementById('vac-table');
+  if (!tb) return;
+  if (!data.vac.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Vakansiya yo\'q</td></tr>'; return; }
+  tb.innerHTML = data.vac.map(function(v){
+    return '<tr><td>'+v.title+'</td><td>'+v.company+'</td><td><span class="badge badge-green">'+v.salary+'</span></td><td>'+v.deadline+'</td>' +
+      '<td style="display:flex;gap:6px;">' +
+        '<button class="btn btn-sm" onclick="openEdit(\'vac\','+v.id+')">✏️ Tahrir</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteItem(\'vac\','+v.id+')">🗑</button>' +
+      '</td></tr>';
+  }).join('');
+}
+
+/* ============ ADMIN AUTH ============ */
+function doLogin() {
+  var u = document.getElementById('login-user').value;
+  var p = document.getElementById('login-pass').value;
+  if (u === 'admin' && p === '1234') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'flex';
+    document.getElementById('admin-name').textContent = u;
+    renderAdmin();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+function doLogout() {
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-err').style.display = 'none';
+}
+
+/* ============ ADMIN PAGES ============ */
+function goPage(id, el) {
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('pg-'+id).classList.add('active');
+  var titles = {dashboard:'Bosh sahifa',announcements:"E'lonlar boshqaruvi",directions:"Yo'nalishlar boshqaruvi",literature:'Adabiyotlar boshqaruvi',vacancies:'Vakansiyalar boshqaruvi'};
+  document.getElementById('page-title').textContent = titles[id] || id;
+  renderAdmin();
+}
+
+/* ============ CRUD ============ */
+function deleteItem(type, id) {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  data[type] = data[type].filter(function(x){ return x.id !== id; });
+  saveData();
+  showNotify("O'chirildi va saytda yangilandi!");
+}
+
+function openModal(type) { editId = null; editType = type; showModalForm(type, null); }
+function openEdit(type, id) {
+  editId = id; editType = type;
+  var item = data[type].find(function(x){ return x.id === id; });
+  showModalForm(type, item);
+}
+
+function showModalForm(type, item) {
+  var isEdit = !!item;
+  var ttl = {ann:"E'lon",dir:"Yo'nalish",lit:'Kitob',vac:'Vakansiya'};
+  var html = '<div class="modal-title">' + (isEdit ? '✏️ Tahrirlash' : '➕ Yangi ' + ttl[type]) + '</div>';
+  if (type === 'ann') {
+    html += '<div class="form-row"><label class="form-label">Sarlavha</label><input type="text" id="f-title" value="'+(item?item.title:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Turi</label><select id="f-type">';
+    ['Axborot','Muhim','Yangilik','Eslatma','Sport'].forEach(function(t){
+      html += '<option'+(item&&item.type===t?' selected':'')+'>'+t+'</option>';
+    });
+    html += '</select></div>';
+    html += '<div class="form-row"><label class="form-label">Sana</label><input type="text" id="f-date" value="'+(item?item.date:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Matn</label><textarea id="f-text">'+(item?item.text:'')+'</textarea></div>';
+  } else if (type === 'dir') {
+    html += '<div class="form-row"><label class="form-label">Nomi</label><input type="text" id="f-name" value="'+(item?item.name:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Kod</label><input type="text" id="f-code" value="'+(item?item.code:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Davomiyligi</label><input type="text" id="f-dur" value="'+(item?item.duration:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">O\'rinlar soni</label><input type="number" id="f-seats" value="'+(item?item.seats:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Tavsif</label><textarea id="f-desc">'+(item?item.desc:'')+'</textarea></div>';
+  } else if (type === 'lit') {
+    html += '<div class="form-row"><label class="form-label">Kitob nomi</label><input type="text" id="f-title" value="'+(item?item.title:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Muallif</label><input type="text" id="f-author" value="'+(item?item.author:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Kategoriya</label><select id="f-cat">';
+    ['IT','Matematika','Muhandislik','Iqtisodiyot'].forEach(function(c){
+      html += '<option'+(item&&item.cat===c?' selected':'')+'>'+c+'</option>';
+    });
+    html += '</select></div>';
+    html += '<div class="form-row"><label class="form-label">Yil</label><input type="number" id="f-year" value="'+(item?item.year:2024)+'"></div>';
+  } else if (type === 'vac') {
+    html += '<div class="form-row"><label class="form-label">Lavozim</label><input type="text" id="f-title" value="'+(item?item.title:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Kompaniya</label><input type="text" id="f-company" value="'+(item?item.company:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Maosh (masalan: 3–5 mln)</label><input type="text" id="f-salary" value="'+(item?item.salary:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Muddat</label><input type="text" id="f-deadline" value="'+(item?item.deadline:'')+'"></div>';
+    html += '<div class="form-row"><label class="form-label">Tavsif</label><textarea id="f-desc">'+(item?item.desc:'')+'</textarea></div>';
+  }
+  html += '<div class="form-actions"><button class="btn" onclick="closeModal()">Bekor qilish</button><button class="btn btn-primary" onclick="saveItem()">💾 Saqlash</button></div>';
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal-bg').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal-bg').classList.remove('show'); }
+
+function g(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+
+function saveItem() {
+  var type = editType;
+  var obj = {};
+  if (type === 'ann') {
+    if (!g('f-title').trim()) { alert('Sarlavhani kiriting!'); return; }
+    obj = {id: editId || data.nextId[type]++, title: g('f-title'), type: g('f-type'), date: g('f-date'), text: g('f-text')};
+  } else if (type === 'dir') {
+    if (!g('f-name').trim()) { alert('Nomini kiriting!'); return; }
+    obj = {id: editId || data.nextId[type]++, name: g('f-name'), code: g('f-code'), duration: g('f-dur'), seats: parseInt(g('f-seats')) || 0, desc: g('f-desc')};
+  } else if (type === 'lit') {
+    if (!g('f-title').trim()) { alert('Kitob nomini kiriting!'); return; }
+    obj = {id: editId || data.nextId[type]++, title: g('f-title'), author: g('f-author'), cat: g('f-cat'), year: parseInt(g('f-year')) || 2024};
+  } else if (type === 'vac') {
+    if (!g('f-title').trim()) { alert('Lavozimni kiriting!'); return; }
+    obj = {id: editId || data.nextId[type]++, title: g('f-title'), company: g('f-company'), salary: g('f-salary'), deadline: g('f-deadline'), desc: g('f-desc')};
+  }
+  if (editId) {
+    data[type] = data[type].map(function(x){ return x.id === editId ? obj : x; });
+  } else {
+    data[type].push(obj);
+  }
+  closeModal();
+  saveData();
+  showNotify('Saqlandi! Saytda ham yangilandi ✓');
+}
+
+function showNotify(msg) {
+  var n = document.getElementById('notify');
+  document.getElementById('notify-msg').textContent = msg;
+  n.classList.add('show');
+  setTimeout(function(){ n.classList.remove('show'); }, 3000);
+}
+
+document.getElementById('modal-bg').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+document.getElementById('login-pass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+/* ============ INIT ============ */
+renderSite();
+</script>
+</body>
+</html>
